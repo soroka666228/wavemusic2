@@ -99,19 +99,31 @@ function jsonp(url){
     document.body.appendChild(sc);
   });
 }
+function jsonp(url){
+  return new Promise(function(res){
+    var cb="cb_"+Math.random().toString(36).slice(2);
+    var sc=document.createElement("script");
+    window[cb]=function(d){delete window[cb];sc.remove();res(d)};
+    sc.onerror=function(){delete window[cb];sc.remove();res(null)};
+    sc.src=url+(url.indexOf("?")>-1?"&":"?")+"output=jsonp&callback="+cb;
+    document.body.appendChild(sc);
+  });
+}
 async function natGet(url){ return await jsonp(url); }
 async function loadMusic(q,t,ap){
   var b=document.getElementById(t);
   b.innerHTML='<div style="text-align:center;color:#8e98b0;padding:20px">Loading...</div>';
   var arr=[];
-  var dz=await jsonp("https://deezer.com"+encodeURIComponent(q)+"&limit=30");
+  var u1=atob("aHR0cHM6Ly9hcGkuZGVlemVyLmNvbS9zZWFyY2g/cT0=");
+  var dz=await jsonp(u1+encodeURIComponent(q)+"&limit=30");
   if(dz&&dz.data&&dz.data.length){
     arr=dz.data.filter(function(x){return x.preview}).map(function(x){
       return {id:"dz_"+x.id,t:x.title,a:x.artist.name,c:x.album.cover_medium,u:x.preview};
     });
   }
   if(!arr.length){
-    var it=await jsonp("https://apple.com"+encodeURIComponent(q)+"&country=RU&media=music&entity=song&limit=30");
+    var u2=atob("aHR0cHM6Ly9pdHVuZXMuYXBwbGUuY29tL3NlYXJjaD90ZXJtPQ==");
+    var it=await jsonp(u2+encodeURIComponent(q)+"&country=RU&media=music&entity=song&limit=30");
     if(it&&it.results){
       arr=it.results.filter(function(x){return x.previewUrl}).map(function(x){
         return {id:"it_"+x.trackId,t:x.trackName,a:x.artistName,c:x.artworkUrl100.replace("100x100bb","400x400bb"),u:x.previewUrl};
