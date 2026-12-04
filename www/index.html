@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>WaveMusic</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#080a10;color:#fff;padding:16px 16px 145px;min-height:100vh}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.logo{font-size:24px;font-weight:900;color:#ffcc00}
+.mp3{background:#1c202e;border:1px solid #33384d;color:#fff;padding:8px 14px;border-radius:99px;font-size:13px;font-weight:700}
+.wave{background:linear-gradient(135deg,#ffcc00,#ff5500);color:#000;border-radius:24px;padding:20px;margin-bottom:18px}
+.wave h2{font-size:24px;font-weight:900}
+.wbtn{background:#000;color:#fff;border:none;padding:12px 22px;border-radius:99px;font-size:15px;font-weight:800;margin-top:10px}
+.sec{font-size:17px;font-weight:800;margin-bottom:10px}
+.artists{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;margin-bottom:18px;scrollbar-width:none}
+.art{display:flex;flex-direction:column;align-items:center;width:74px;flex-shrink:0;text-align:center}
+.art img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #ffcc00;margin-bottom:5px;background:#1e2436}
+.art div{font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+.genres{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.gc{border-radius:16px;padding:14px;font-weight:800;font-size:14px;border:1px solid rgba(255,255,255,.15)}
+.sbar{display:flex;gap:8px;margin-bottom:12px}
+.sbar input{flex:1;background:#141824;border:1px solid #2a3046;border-radius:14px;padding:12px;color:#fff;font-size:15px;outline:none}
+.sbar button{background:#ffcc00;color:#000;border:none;padding:0 18px;border-radius:14px;font-weight:800}
+.sug{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:12px;scrollbar-width:none}
+.sc{background:#1c2130;border:1px solid #2e354d;color:#ffcc00;padding:7px 14px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.row{display:flex;align-items:center;gap:12px;background:#12151f;border-radius:16px;padding:10px;margin-bottom:10px}
+.row.on{outline:2px solid #ffcc00}
+.cov{width:48px;height:48px;border-radius:12px;object-fit:cover;background:#22283a}
+.inf{flex:1;min-width:0}
+.tt{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ta{font-size:13px;color:#8e98b0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini{position:fixed;left:12px;right:12px;bottom:74px;background:#1a1f2e;border:1px solid #33384d;border-radius:18px;padding:8px 12px;display:none;align-items:center;gap:10px;z-index:50}
+.mini img{width:42px;height:42px;border-radius:10px}
+.cb{background:#2a2f44;border:none;color:#fff;width:38px;height:38px;border-radius:50%;font-size:16px}
+.cb.w{background:#ffcc00;color:#000;font-weight:900}
+.nav{position:fixed;left:0;right:0;bottom:0;height:64px;background:#0d1017;border-top:1px solid #1e2332;display:flex;justify-content:space-around;align-items:center;z-index:60}
+.ni{color:#8e98b0;font-size:12px;font-weight:700;text-align:center;padding:8px 20px}
+.ni.on{color:#ffcc00}
+.pg{display:none}.pg.on{display:block}
+.fp{position:fixed;inset:0;background:#0d1017;z-index:100;display:none;flex-direction:column;justify-content:space-between;padding:24px}
+.fpcov{width:270px;height:270px;border-radius:24px;margin:0 auto;object-fit:cover}
+</style>
+</head>
+<body>
+<div class="top"><div class="logo">WaveMusic</div><label class="mp3">+ MP3<input type="file" id="fIn" accept="audio/*" multiple hidden></label></div>
+<div id="p1" class="pg on">
+  <div class="wave"><h2>My Wave</h2><div style="font-size:13px;opacity:.85">Full Tracks &bull; New School</div><button class="wbtn" id="btnWave" type="button">&#9654; Play</button></div>
+  <div class="sec">Artists</div><div class="artists" id="artHome"></div>
+  <div class="sec">Genres</div>
+  <div class="genres">
+    <div class="gc" data-g="0" style="background:#991b1b">RU Hits</div>
+    <div class="gc" data-g="1" style="background:#5b21b6">New School</div>
+    <div class="gc" data-g="2" style="background:#075985">52 NGG</div>
+    <div class="gc" data-g="3" style="background:#9a3412">RU Rock</div>
+    <div class="gc" data-g="4" style="background:#065f46">Chill</div>
+    <div class="gc" data-g="5" style="background:#831843">Phonk</div>
+  </div>
+  <div class="sec" id="hTit">Stream</div><div id="lHome"></div>
+</div>
+<div id="p2" class="pg">
+  <div class="sbar"><input id="qIn" placeholder="madk1d, Kai Angel, Miyagi..."><button id="btnSearch" type="button">Find</button></div>
+  <div class="sug" id="sugBox"></div><div id="lSearch"></div>
+</div>
+<div id="p3" class="pg"><div class="sec">Collection</div><div id="lFav"></div></div>
+<div class="mini" id="mini"><img id="mCov"><div class="inf" id="mOpen"><div class="tt" id="mTit">-</div><div class="ta" id="mArt">-</div></div><button class="cb w" id="mPlay" type="button">&#9654;</button><button class="cb" id="mNext" type="button">&#9197;</button></div>
+<div class="nav"><div class="ni on" id="n1" data-tab="1">Home</div><div class="ni" id="n2" data-tab="2">Search</div><div class="ni" id="n3" data-tab="3">Liked</div></div>
+<div class="fp" id="fp">
+  <div style="display:flex;justify-content:space-between"><button class="cb" id="fpClose" type="button">v</button><span>PLAYER</span><button class="cb" id="fpFav" type="button">&#9825;</button></div>
+  <img id="fCov" class="fpcov">
+  <div>
+    <div style="font-size:20px;font-weight:900;margin-bottom:4px" id="fTit">-</div>
+    <div style="font-size:14px;color:#8e98b0;margin-bottom:16px" id="fArt">-</div>
+    <input type="range" id="fSeek" value="0" style="width:100%">
+    <div style="display:flex;justify-content:center;gap:24px;margin-top:18px">
+      <button class="cb" id="fPrev" type="button">&#9198;</button>
+      <button class="cb w" id="fPlay" type="button">&#9654;</button>
+      <button class="cb" id="fNext" type="button">&#9197;</button>
+    </div>
+  </div>
+</div>
+<audio id="au"></audio>
+<script>
+var au=document.getElementById("au"),db={lHome:[],lSearch:[],lFav:JSON.parse(localStorage.getItem("ym_f")||"[]")},cl="lHome",ci=-1,curQ="madk1d";
+var U_IT="https://apple.com?",U_HM="https://hitmotop.com";
+var GENRES=["madk1d","Kai Angel 9mice","FRIENDLY THUG 52 NGG","Three Days Rain","Miyagi","Kordhell"];
+var ARTS=["madk1d","Kai Angel","9mice","Toxi$","FRIENDLY THUG 52 NGG","ALBLAK 52","heronwater","baby melo","Platina","OG Buda","Big Baby Tape","LOVV66","MAYOT","BUSHIDO ZHO","Aarne","SODA LUV","kizaru","MORGENSHTERN","Scriptonite","Miyagi","PHARAOH","Oxxxymiron","Markul","SALUKI","Boulevard Depo","Yanix","GONE.Fludd","FEDUK","Eldzhey","Lizer","FACE","Max Korzh","Basta","MACAN","XOLIDAYBOY","Egor Kreed","JONY","ANNA ASTI","Instasamka","The Weeknd","Travis Scott","Playboi Carti","Kendrick Lamar","Drake","Eminem","Linkin Park","Billie Eilish","Imagine Dragons","Kordhell","LXST CXNTURY"];
+function goTab(n){for(var i=1;i<=3;i++){document.getElementById("p"+i).className=(i===n)?"pg on":"pg";document.getElementById("n"+i).className=(i===n)?"ni on":"ni"}if(n===3)draw("lFav")}
+function sug(v){var s=v.trim().toLowerCase(),arr=s?ARTS.filter(function(n){return n.toLowerCase().indexOf(s)!==-1}).slice(0,10):ARTS.slice(0,10),box=document.getElementById("sugBox");box.innerHTML="";arr.forEach(function(n){var b=document.createElement("button");b.type="button";b.className="sc";b.textContent=n;b.onclick=function(){document.getElementById("qIn").value=n;loadMusic(n,"lSearch",false)};box.appendChild(b)})}
+function initArts(){var ph="https://placehold.co",box=document.getElementById("artHome");box.innerHTML="";ARTS.forEach(function(n,i){var d=document.createElement("div");d.className="art";d.innerHTML='<img id="av'+i+'" src="'+ph+encodeURIComponent(n.slice(0,2))+'"><div>'+n+'</div>';d.onclick=function(){curQ=n;document.getElementById("hTit").textContent=n;goTab(1);loadMusic(n,"lHome",true)};box.appendChild(d);natGet(U_IT+"term="+encodeURIComponent(n)+"&country=RU&media=music&entity=song&limit=1").then(function(r){var u=r&&r.results&&r.results[0]&&r.results[0].artworkUrl100;if(u){var el=document.getElementById("av"+i);if(el)el.src=u.replace("100x100bb","300x300bb")}}).catch(function(){})});sug("")}
+async function natGet(url){if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorHttp){var res=await window.Capacitor.Plugins.CapacitorHttp.get({url:url,headers:{"User-Agent":"Mozilla/5.0"}});return typeof res.data==="string"?JSON.parse(res.data):res.data}var r=await fetch(url);return await r.json()}
+async function searchFull(q){try{var url=U_HM+"/search?q="+encodeURIComponent(q),html="";if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorHttp){var res=await window.Capacitor.Plugins.CapacitorHttp.get({url:url,headers:{"User-Agent":"Mozilla/5.0"}});html=typeof res.data==="string"?res.data:JSON.stringify(res.data)}else{html=await(await fetch(url)).text()}var doc=new DOMParser().parseFromString(html,"text/html"),items=doc.querySelectorAll("li.tracks__item"),out=[];for(var i=0;i<items.length&&out.length<30;i++){var el=items[i],meta=JSON.parse(el.getAttribute("data-musmeta")||"{}"),dl=el.querySelector("a.track__download-btn"),mp3=dl?dl.getAttribute("href"):"";if(mp3&&mp3.indexOf("http")!==0)mp3=U_HM+mp3;if(mp3)out.push({id:"hm_"+i+"_"+Date.now(),t:meta.title||"Track",a:meta.artist||q,c:meta.img||"",u:mp3})}return out}catch(e){return[]}}
+async function resStream(it){if(!it.u)return"";if(it.bUrl)return it.bUrl;if(it.u.indexOf("hitmotop")===-1)return it.u;try{if(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.CapacitorHttp){var res=await window.Capacitor.Plugins.CapacitorHttp.get({url:it.u,headers:{"Referer":U_HM+"/","User-Agent":"Mozilla/5.0"},responseType:"blob"});if(res&&res.data){var bstr=atob(res.data),n=bstr.length,u8=new Uint8Array(n);while(n--)u8[n]=bstr.charCodeAt(n);it.bUrl=URL.createObjectURL(new Blob([u8],{type:"audio/mpeg"}));return it.bUrl}}}catch(e){}return it.u}
+
+async function loadMusic(q,t,ap){var b=document.getElementById(t);b.innerHTML='<div style="text-align:center;color:#8e98b0;padding:20px">Loading...</div>';var arr=await searchFull(q);if(!arr.length){try{var j2=await natGet(U_IT+"term="+encodeURIComponent(q)+"&country=RU&media=music&entity=song&limit=25");arr=(j2.results||[]).filter(function(x){return x.previewUrl}).map(function(x){return{id:"it_"+x.trackId,t:x.trackName,a:x.artistName,c:x.artworkUrl100.replace("100x100bb","400x400bb"),u:x.previewUrl}})}catch(e){}}db[t]=arr;draw(t);if(ap&&arr.length)play(t,0)}
+function draw(t){var b=document.getElementById(t),a=db[t];if(!a.length){b.innerHTML='<div style="text-align:center;color:#8e98b0;padding:20px">Empty</div>';return}var aid=db[cl]&&db[cl][ci]?db[cl][ci].id:"";b.innerHTML="";a.forEach(function(it,i){var lk=db.lFav.some(function(f){return f.id===it.id}),row=document.createElement("div");row.className="row"+(it.id===aid?" on":"");row.innerHTML='<img class="cov" src="'+it.c+'"><div class="inf"><div class="tt">'+it.t+'</div><div class="ta">'+it.a+'</div></div>';row.onclick=function(){play(t,i)};if(!it.loc){var fb=document.createElement("button");fb.style.cssText="background:none;border:none;font-size:18px;color:#ffcc00";fb.innerHTML=lk?"&#9829;":"&#9825;";fb.onclick=function(e){e.stopPropagation();fav(t,i)};row.appendChild(fb)}b.appendChild(row)})}
+async function play(t,i){var a=db[t];if(!a||i<0||i>=a.length)return;cl=t;ci=i;var it=a[i];document.getElementById("mini").style.display="flex";document.getElementById("mCov").src=it.c;document.getElementById("mTit").textContent=it.t;document.getElementById("mArt").textContent="Loading...";document.getElementById("fCov").src=it.c;document.getElementById("fTit").textContent=it.t;document.getElementById("fArt").textContent=it.a;draw(t);var su=await resStream(it);if(!su){nextTr();return}document.getElementById("mArt").textContent=it.a;au.src=su;au.play();document.getElementById("mPlay").innerHTML="&#9208;";document.getElementById("fPlay").innerHTML="&#9208;"}
+function togPlay(){if(au.paused){au.play();document.getElementById("mPlay").innerHTML="&#9208;";document.getElementById("fPlay").innerHTML="&#9208;"}else{au.pause();document.getElementById("mPlay").innerHTML="&#9654;";document.getElementById("fPlay").innerHTML="&#9654;"}}
+function nextTr(){if(db[cl].length)play(cl,(ci+1)%db[cl].length)}
+function prevTr(){if(db[cl].length)play(cl,(ci-1+db[cl].length)%db[cl].length)}
+function fav(t,i){var it=db[t][i];if(!it||it.loc)return;var idx=db.lFav.findIndex(function(f){return f.id===it.id});idx>=0?db.lFav.splice(idx,1):db.lFav.unshift(it);localStorage.setItem("ym_f",JSON.stringify(db.lFav));draw(t)}
+document.getElementById("btnWave").onclick=function(){loadMusic(curQ,"lHome",true)};
+document.getElementById("btnSearch").onclick=function(){var q=document.getElementById("qIn").value.trim();if(q)loadMusic(q,"lSearch",false)};
+document.getElementById("qIn").oninput=function(){sug(this.value)};
+document.getElementById("mOpen").onclick=function(){document.getElementById("fp").style.display="flex"};
+document.getElementById("fpClose").onclick=function(){document.getElementById("fp").style.display="none"};
+document.getElementById("mPlay").onclick=togPlay;document.getElementById("fPlay").onclick=togPlay;
+document.getElementById("mNext").onclick=nextTr;document.getElementById("fNext").onclick=nextTr;document.getElementById("fPrev").onclick=prevTr;
+document.getElementById("fpFav").onclick=function(){if(ci>=0)fav(cl,ci)};
+document.getElementById("fSeek").oninput=function(){if(au.duration)au.currentTime=this.value/100*au.duration};
+document.querySelectorAll(".ni").forEach(function(el){el.onclick=function(){goTab(Number(this.getAttribute("data-tab")))}});
+document.querySelectorAll(".gc").forEach(function(el){el.onclick=function(){var i=Number(this.getAttribute("data-g"));curQ=GENRES[i];document.getElementById("hTit").textContent=curQ;loadMusic(curQ,"lHome",true)}});
+document.getElementById("fIn").onchange=function(e){var fs=Array.prototype.slice.call(e.target.files);if(!fs.length)return;db.lHome=fs.map(function(f,i){return{id:"l"+Date.now()+i,t:f.name.replace(/\.[^/.]+$/,""),a:"MP3",c:"",u:URL.createObjectURL(f),loc:true}}).concat(db.lHome);draw("lHome");play("lHome",0)};
+au.ontimeupdate=function(){if(au.duration)document.getElementById("fSeek").value=(au.currentTime/au.duration)*100};
+au.onended=nextTr;initArts();loadMusic("madk1d","lHome",false);
+</script>
+</body>
+</html>
